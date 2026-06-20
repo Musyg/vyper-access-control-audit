@@ -1,0 +1,9 @@
+# Compiler files
+cache/
+out/
+
+# Broadcast logs
+/broadcast
+
+# Dotenv
+.env

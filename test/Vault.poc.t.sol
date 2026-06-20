@@ -25,22 +25,21 @@ contract VaultPoC is Test {
         vault.deposit{value: 10 ether}();
     }
 
-    /// Any account calls the unguarded `set_owner`, becomes owner, and drains the vault.
-    function test_accessControl_anyoneSeizesOwnershipAndDrains() public {
+    /// The guard now rejects the unauthorized caller, so ownership holds and funds stay put.
+    function test_accessControl_isBlocked() public {
         assertEq(vault.owner(), deployer, "owner starts as deployer");
         assertEq(address(vault).balance, 10 ether, "vault funded by victim");
 
         vm.prank(attacker);
+        vm.expectRevert();
         vault.set_owner(attacker);
-        assertEq(vault.owner(), attacker, "attacker seized ownership");
+        assertEq(vault.owner(), deployer, "ownership unchanged");
 
-        uint256 before = attacker.balance;
         vm.prank(attacker);
+        vm.expectRevert();
         vault.withdraw_all();
 
-        assertEq(address(vault).balance, 0, "vault drained");
-        assertEq(attacker.balance - before, 10 ether, "attacker took the deposit");
-        console2.log("victim deposited (wei):", uint256(10 ether));
-        console2.log("attacker stole   (wei):", attacker.balance - before);
+        assertEq(address(vault).balance, 10 ether, "vault intact");
+        console2.log("vault balance after attempt (wei):", address(vault).balance);
     }
 }

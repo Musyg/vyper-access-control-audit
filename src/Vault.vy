@@ -1,13 +1,11 @@
 # pragma version ~=0.4.0
 # @license MIT
 #
-# Vault (vulnerable)
+# Vault (remediated)
 #
-# A minimal owner-controlled vault. Admin entry points are meant to be guarded by
-# `assert msg.sender == self.owner`. `pause` and `withdraw_all` enforce it; `set_owner`
-# does not. Anyone can seize ownership and then drain the balance.
-#
-# INTENTIONALLY VULNERABLE. Demonstration code, not for deployment.
+# `set_owner` now carries the same `assert msg.sender == self.owner` guard as its sibling
+# admin functions. Ownership can no longer be seized, so the balance cannot be drained by
+# an unauthorized caller.
 
 owner: public(address)
 paused: public(bool)
@@ -28,8 +26,7 @@ def pause():
 
 @external
 def set_owner(new_owner: address):
-    # BUG: missing `assert msg.sender == self.owner` guard that its sibling
-    # admin functions all carry.
+    assert msg.sender == self.owner, "not owner"
     self.owner = new_owner
 
 @external

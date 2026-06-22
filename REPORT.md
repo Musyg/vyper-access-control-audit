@@ -89,6 +89,20 @@ state.
 
 ---
 
+## Informational, Gas & Non-Critical
+
+## I-01, Floating compiler version (Informational)
+
+`# pragma version ~=0.4.0` (L1) accepts any 0.4.x release. Pin an exact Vyper version so the deployed bytecode is reproducible across compilations.
+
+## N-01, No events on critical state changes (Non-Critical)
+
+Ownership changes (`set_owner`), `deposit` and `withdraw_all` (L30, L21, L36) emit no events, leaving ownership transfers and fund movements invisible off-chain. Declare and emit events, in particular an `OwnerChanged` log.
+
+## N-02, set_owner accepts the zero address (Non-Critical)
+
+Even once the access-control fix is applied, `set_owner` (L30-33) does not check `new_owner != empty(address)`. A zero-address owner permanently locks every guarded admin function. Add a zero-address check.
+
 ## Scope and disclaimer
 
 `Vault.vy` is intentionally vulnerable code written to demonstrate audit methodology end to
